@@ -155,6 +155,12 @@ h1{font-size:23px}h2{font-size:27px}.top{padding-block:8px;gap:4px 10px}.top nav
 .rows button.row{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px}.rows .row>:nth-child(2){grid-column:1/-1;grid-row:2}
 .sc{gap:12px}td,th{padding:7px 6px}table{font-size:14px}}
 @media(max-width:380px){.hero .hand{--w:50px}}
+.sbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:3px 0 2px;background:var(--line)}.sbar i{display:block}.sbar .t0{background:#c2495a}.sbar .t1{background:#d9a93a}.sbar .t2{background:#3fbf7a}
+.sbl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px;color:var(--mute);margin:0 0 8px}.sbl b{color:var(--ink);font-weight:600}
+#st-ins{max-width:820px;margin:0 0 6px}#st-ins ul{padding-left:20px;margin:6px 0 10px}#st-ins li{margin:0 0 8px}#st-ins p{margin:0 0 8px}
+.mixt td{padding:4px 6px;font-size:15px}.mixt td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.shw{display:flex;gap:4px;--w:36px;margin:0 0 8px}body.sq #filters,body.sq #fbtn{display:none}
+.clr{color:var(--pot);font-weight:600}
 #lock{max-width:340px;margin:16vh auto 0;padding:0 20px;display:flex;flex-direction:column;gap:10px}
 #lock h1{font-size:40px;margin-bottom:14px}#lock label{font:600 19px/1.2 "Barlow Condensed",sans-serif}
 #lock input{font:500 18px/1.3 Barlow,sans-serif;color:var(--ink);background:#072026;border:1px solid var(--mute);border-radius:8px;padding:12px;min-height:50px;width:100%}
@@ -163,7 +169,7 @@ h1{font-size:23px}h2{font-size:27px}.top{padding-block:8px;gap:4px 10px}.top nav
 .locked .top,.locked main{display:none!important}
 </style></head><body>
 <header class="top"><h1>Hand trainer</h1>
-<nav aria-label="Views"><button id="nav-train">Train</button><button id="nav-short">Short stack</button><button id="nav-hands">Hands</button><button id="nav-score">Score</button></nav>
+<nav aria-label="Views"><button id="nav-train">Train</button><button id="nav-short">Short stack</button><button id="nav-study">Study</button><button id="nav-hands">Hands</button><button id="nav-score">Score</button></nav>
 <p id="tally"></p><button id="fbtn" aria-expanded="false" aria-controls="filters">Filter</button></header>
 <main>
 <section id="v-train">
@@ -182,6 +188,7 @@ h1{font-size:23px}h2{font-size:27px}.top{padding-block:8px;gap:4px 10px}.top nav
  <aside class="panel" id="panel" aria-live="polite"><h2>Loading your hands</h2><p class="mut" id="load">Starting</p></aside></div>
 </section>
 <section id="v-hands" hidden><h2 id="hands-h">Every hand, by session</h2><div class="bar"><label><span class="vh">Game</span><select id="hgame"><option value="">Any game</option></select></label><button id="hback" hidden>All sessions</button></div><div class="rows" id="hlist"></div><div class="ctl"><button id="hmore" hidden>Show more</button></div></section>
+<section id="v-study" hidden><h2 id="st-h">Player study</h2><p class="mut" id="st-sub"></p><div class="bar"><label><span class="vh">What he did</span><select id="st-role"><option value="">Anything he did</option></select></label><label><span class="vh">What he held</span><select id="st-type"><option value="">Any hand he held</option></select></label></div><div id="st-ins"></div><div class="ctl"><button class="go" id="st-quiz">Quiz me on these hands</button></div><h3 id="st-lh" style="margin-top:18px"></h3><div class="rows" id="st-list"></div><div class="ctl"><button id="st-more" hidden>Show more</button></div></section>
 <section id="v-score" hidden></section>
 </main>
 <script src="lock.js?v=800f0392"></script>
@@ -232,7 +239,7 @@ function draw(){
  const pill=i=>{const w=win(i),t=w?`Wins <b>${fmt(w)}</b>`:s.end?"":s.out[i]?(s.fold[i]===s.st?"Fold":""):s.com[i]>0&&s.tag[i]!=="Check"?`<i class="ci"></i>${s.tag[i]} <b>${fmt(s.com[i])}</b>`:s.tag[i];return t?`<span class="bet b-${w?"w":KIND[s.tag[i]]||"p"}${i===s.by&&!w?" hot":""}">${t}</span>`:""};
  const tagOf=i=>{const w=win(i);if(w)return `<span class="tag k-w">Wins ${fmt(w)}</span>`;if(s.end)return"";const t=s.out[i]?"Fold":s.tag[i];return t?`<span class="tag k-${KIND[t]||"p"}">${t}</span>`:""};
  const chip=(i,x,y)=>!s.end&&s.com[i]>0?`<span class="bet b-${s.out[i]?"p":KIND[s.tag[i]]||"p"}${i===s.by?" hot":""}" style="left:${x};top:${y}"><i class="ci"></i><b>${fmt(s.com[i])}</b></span>`:"";
- const seat=(i,q)=>{const[x,y]=sp[q]||[50,9],key=H.p[i][0],pl=PL[key],up=s.end&&H.sh[i],nm=pl?.m?short(key):P[i]||short(key);
+ const seat=(i,q)=>{const[x,y]=sp[q]||[50,9],key=H.p[i][0],pl=PL[key],up=(s.end||cur.reveal===i)&&H.sh[i],nm=pl?.m?short(key):P[i]||short(key);
   return `<div class="seat${s.out[i]?" out":""}${i===now?" now":""}${x>50?" rt":""}" style="left:${x}%;top:${y}%">${up?`<div class="hc up">${cards(H.sh[i])}</div>`:`<div class="av" style="background:hsl(${hue(key)} 30% 26%)">${esc(ini(nm))}${pl&&pl.h>=15?`<span class="bd" title="Plays ${pl.v}% of hands, raises ${pl.r}%">${pl.v}</span>`:""}${s.out[i]?"":`<span class="hc">${'<span class="bk"></span>'.repeat(5)}</span>`}</div>`}<div class="box">${dl(i)}<span class="nm">${esc(nm)}</span><span class="ln">${P[i]&&pl?.m?`<span>${P[i]}</span>`:""}<span class="stk">${left(i)}</span></span></div>${tagOf(i)}</div>${chip(i,x===50?"50%":`calc(${x}% ${x<50?"+":"-"} var(--cx))`,x===50?`calc(${y}% + var(--ty))`:`calc(${y}% - var(--cy))`)}`};
  const bs=s.end?H.b:[(H.b[0]||"").slice(0,NB[s.st]*2)],f=$("#felt");
  f.classList.toggle("few",opp.length<4);f.innerHTML=opp.map(seat).join("")+`<div class="mid${bs.length>1?" many":""}">${bs.map(b=>`<div class="brd">${cards(b)}</div>`).join("")||'<div class="brd"></div>'}<div class="pot">Pot ${fmt(s.pot)}</div></div>`;
@@ -388,13 +395,53 @@ function ssChoose(act){
  <div class="ctl"><button class="go" id="nx">Next</button></div><p class="where">${ssT.n} played · ${ssT.l.toFixed(2)} bb lost</p>
  <details class="ssd"><summary>How this is priced</summary><p class="mut">${how} This hand ranks in the ${SSD.rank[hi]>=50?`best ${Math.max(1,100-SSD.rank[hi])}%`:`worst ${Math.max(1,SSD.rank[hi])}%`}.</p>${more?`<p class="mut">${more}</p>`:""}${sp.rough?`<p class="mut">Rough figure for this spot.</p>`:""}</details>`;
  $("#nx").onclick=ssNext;if(innerWidth<861)$("#panel").scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"})}
+/* ---------- player study: the hands one opponent showed. Guess the strength at an action, then see the cards and what he usually has there */
+let SD=null,stShown=40,stT={n:0,r:0};
+const TIER=["Weak","Medium","Strong"],tierOf=p=>p<SD.cut[0]?0:p<SD.cut[1]?1:2,sp100=(a,n)=>n?Math.round(100*a/n):0;
+function stMoments(){const r=$("#st-role").value,t=$("#st-type").value,[ts,tt]=t?t.split(":").map(Number):[-1,-1],o=[];
+ for(const h of SD.hands){const got=new Set();for(const m of h[4]){const st=SD.rst[m[1]];if(r!==""&&m[1]!==r||t!==""&&(st!==ts||m[3]!==tt))continue;if(r===""){if(got.has(st))continue;got.add(st)}o.push([h,m])}}return o}
+function stBars(R){const row=(d,who)=>{const n=d.reduce((a,b)=>a+b,0);return n?`<div class="sbar" role="img" aria-label="${who}: weak ${sp100(d[0],n)}%, medium ${sp100(d[1],n)}%, strong ${sp100(d[2],n)}%">${d.map((x,k)=>`<i class="t${k}" style="width:${100*x/n}%"></i>`).join("")}</div><p class="sbl"><span><b>${who}</b> (${n.toLocaleString()} shown)</span><span>weak ${sp100(d[0],n)}% · medium ${sp100(d[1],n)}% · strong ${sp100(d[2],n)}%</span></p>`:""};
+ return row(R.dist,"Him")+(R.pdist?row(R.pdist,"The others"):"")}
+function stMix(R){const N=R.st?SD.types_post:SD.types_pre,a=R.types,b=R.ptypes,na=a.reduce((x,y)=>x+y,0),nb=b.reduce((x,y)=>x+y,0);if(!na)return"";
+ return `<table class="mixt"><thead><tr><th></th><th>Him</th><th>The others</th></tr></thead><tbody>${N.map((t,k)=>a[k]||b[k]?`<tr><td>${esc(t)}</td><td>${sp100(a[k],na)}% (${a[k]})</td><td>${nb?sp100(b[k],nb)+"%":""}</td></tr>`:"").join("")}</tbody></table>`}
+async function study(){
+ if(!SD){$("#st-ins").innerHTML='<p class="mut">Loading the study hands</p>';try{SD=await load("study.json")}catch{$("#st-ins").innerHTML="<p>The study hands didn't load. Reload the page to try again.</p>";return}
+  SD.rst={};for(const r of SD.roles)SD.rst[r.id]=r.st;const grp=(a,f)=>ST.map((s,i)=>{const x=a.filter(y=>y.st===i);return x.length?`<optgroup label="${s}">${x.map(f).join("")}</optgroup>`:""}).join("");
+  $("#st-role").innerHTML='<option value="">Anything he did</option>'+grp(SD.roles,r=>`<option value="${r.id}">${esc(r.label)} (${r.n})</option>`);
+  $("#st-type").innerHTML='<option value="">Any hand he held</option>'+grp(SD.types,t=>`<option value="${t.st}:${t.t}">${esc(t.label)} (${t.n})</option>`)}
+ const nm=esc(short(SD.name)),r=$("#st-role").value,t=$("#st-type").value,R=SD.roles.find(x=>x.id===r),T=SD.types.find(x=>x.st+":"+x.t===t),M=stMoments();
+ $("#st-h").textContent="Study: "+short(SD.name);$("#st-sub").textContent=`${SD.hands_n.toLocaleString()} hands with him, ${SD.frm} to ${SD.to}. He showed his cards in ${SD.shown.toLocaleString()} of them. Hands he folded are never seen, so everything here is from hands that reached a showdown. "The others" are the other players at the same tables.`;
+ const P=x=>x.replace(/Clearly (more often|less often|stronger|weaker)/g,'<span class="clr">Clearly $1</span>');
+ let h="";
+ if(R)h+=`<h3>${esc(R.label)}</h3>${stBars(R)}${R.lines.map(x=>`<p>${P(esc(x))}</p>`).join("")}<details class="ssd"><summary>The kinds of hand behind it</summary>${stMix(R)}</details>`;
+ if(T)h+=`<h3${R?' style="margin-top:14px"':""}>${esc(T.label)}</h3><p class="mut">${T.n} shown.</p>${T.lines.map(x=>`<p>${P(esc(x))}</p>`).join("")}`;
+ if(!R&&!T)h=`<h3>What stands out</h3><ul>${SD.top.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><details class="ssd"><summary>All his numbers against the others</summary><table class="mixt"><thead><tr><th></th><th>Him</th><th>The others</th></tr></thead><tbody>${SD.prof.map(x=>`<tr><td>${esc(x.t)}${x.c?` <span class="clr">${x.c}</span>`:""}</td><td>${sp100(x.him[0],x.him[1])}% (${x.him[0].toLocaleString()} of ${x.him[1].toLocaleString()})</td><td>${sp100(x.pool[0],x.pool[1])}%</td></tr>`).join("")}</tbody></table><p class="mut">Marked "more" or "less" only where the gap is beyond normal swings.</p></details>`;
+ $("#st-ins").innerHTML=h;$("#st-quiz").disabled=!M.length;$("#st-lh").textContent=M.length?`${M.length.toLocaleString()} hand${M.length===1?"":"s"} to look through`:"No hands match both choices";
+ $("#st-list").innerHTML=M.slice(0,stShown).map(([hh,m],q)=>`<button class="row" data-q="${q}"><span>${new Date(hh[3]+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span><span>${esc(SD.roles.find(x=>x.id===m[1]).label)}</span><span></span><span class="num">Guess</span></button>`).join("");
+ $("#st-more").hidden=M.length<=stShown;$("#st-list").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>stOpen(...M[b.dataset.q]))}
+function stNext(){const M=stMoments();if(!M.length)return show("study");stOpen(...M[Math.floor(Math.random()*M.length)])}
+async function stOpen(h,m){clearTimeout(timer);show("quiz");$("#left").textContent="";let H;const tag=cur={mode:"study",k:0,sm:{h,m}};
+ try{H=await hand(h[0],h[1])}catch{if(cur===tag){$("#panel").innerHTML=`<h2>That hand didn't load</h2><p>Check your connection.</p><div class="ctl"><button class="go" id="retry">Try again</button></div>`;$("#retry").onclick=()=>stOpen(h,m)}return}
+ if(cur!==tag)return;cur.H=H;scrollTo(0,0);roll(m[0],stAsk,"Skip to his action")}
+function stAsk(){const{H,sm:{h,m}}=cur,j=m[0],pre=SD.rst[m[1]]===0;cur.k=j+1;cur.hold=newStreet(H,j+1);cur.reveal=null;cur.skip=null;draw();const s=state(H,j+1,true),top=100-SD.cut[1];
+ $("#panel").innerHTML=`${story(s)}<div class="ask"><h2>${act(H,s.log.at(-1))}</h2><p class="need">What does ${esc(short(SD.name))} have here?</p></div><div class="acts fix"><button id="a0" class="bf">Weak</button><button id="a1" class="bc">Medium</button><button id="a2" class="br">Strong</button></div><p class="where">Strong is the best ${top}% of ${pre?"starting hands":"hands on this board"}, weak the bottom ${SD.cut[0]}%.${stT.n?` ${stT.r} of ${stT.n} right.`:""}</p>`;
+ [0,1,2].forEach(q=>$("#a"+q).onclick=()=>stChoose(q));cur.asking=true;fit()}
+function stChoose(q){if(!cur?.asking)return;cur.asking=false;const{H,sm:{h,m}}=cur,t=tierOf(m[2]),ok=q===t,R=SD.roles.find(x=>x.id===m[1]),pre=R.st===0,what=pre?SD.types_pre[m[3]]:m[4];
+ stT.n++;if(ok)stT.r++;cur.reveal=h[2];draw();
+ $("#panel").innerHTML=`<div class="ssv ${ok?"right":"wrong"}"><b>${ok?"✓ Right":"✗ "+TIER[t]}</b><span>${stT.r} of ${stT.n} right</span></div><div class="shw">${cards(H.sh[h[2]])}</div><h3>${esc(what[0].toUpperCase()+what.slice(1))}</h3><p class="mut">Strength ${m[2]} out of 100: ${TIER[t].toLowerCase()}${pre?"":`. Counted as: ${SD.types_post[m[3]].toLowerCase()}`}.</p>
+ <div class="ctl"><button class="go" id="nx">Next hand</button><button id="po">Play it out</button><button id="rb">Back to the list</button></div>
+ <div class="sec"><h3>${esc(R.label)}: what he has shown</h3>${stBars(R)}${R.lines.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
+ $("#nx").onclick=stNext;$("#rb").onclick=()=>show("study");$("#po").onclick=()=>{scrollTo({top:0,behavior:still?"auto":"smooth"});roll(H.a.length,stEnd,"Skip to the end")};if(innerWidth<861)$("#panel").scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"})}
+function stEnd(){const{H}=cur;$("#panel").innerHTML=`<p class="where">${head(H)}</p><h2>${outcome(H)}</h2>${story(state(H,H.a.length,true))}<div class="ctl"><button class="go" id="nx">Next hand</button><button id="rp">Step through it</button><button id="rb">Back to the list</button></div>`;
+ $("#nx").onclick=stNext;$("#rp").onclick=()=>replay(H);$("#rb").onclick=()=>show("study")}
+$("#st-role").onchange=$("#st-type").onchange=()=>{stShown=40;study()};$("#st-more").onclick=()=>{stShown+=60;study()};$("#st-quiz").onclick=stNext;
 /* ---------- views */
-function show(v){const sec=v==="short"?"train":v;for(const x of["train","hands","score"])$("#v-"+x).hidden=x!==sec;for(const x of["train","short","hands","score"]){$("#nav-"+x).removeAttribute("aria-current");if(x===v)$("#nav-"+x).setAttribute("aria-current","page")}document.body.classList.toggle("ss",v==="short");$("#fbtn").hidden=sec!=="train";if(v==="hands")hands();if(v==="score")score();if(location.hash.slice(1)!==v)location.hash=v}
-$("#nav-train").onclick=()=>{show("train");if(!cur||cur.mode==="short")next()};$("#nav-short").onclick=()=>ssNext();$("#nav-hands").onclick=()=>show("hands");$("#nav-score").onclick=()=>show("score");
-addEventListener("hashchange",()=>{const v=location.hash.slice(1),ss=document.body.classList.contains("ss");if(v==="short"){if(!ss)ssNext()}else if(["train","hands","score"].includes(v)&&($("#v-"+v).hidden||ss)){show(v);if(v==="train"&&(!cur||cur.mode==="short"))next()}});
+function show(v){const sec=v==="short"||v==="quiz"?"train":v,nav=v==="quiz"?"study":v;for(const x of["train","hands","score","study"])$("#v-"+x).hidden=x!==sec;for(const x of["train","short","study","hands","score"]){$("#nav-"+x).removeAttribute("aria-current");if(x===nav)$("#nav-"+x).setAttribute("aria-current","page")}document.body.classList.toggle("ss",v==="short");document.body.classList.toggle("sq",v==="quiz");$("#fbtn").hidden=sec!=="train";if(v==="hands")hands();if(v==="score")score();if(v==="study")study();if(location.hash.slice(1)!==v)location.hash=v}
+$("#nav-train").onclick=()=>{show("train");if(!cur||cur.mode==="short"||cur.mode==="study")next()};$("#nav-study").onclick=()=>show("study");$("#nav-short").onclick=()=>ssNext();$("#nav-hands").onclick=()=>show("hands");$("#nav-score").onclick=()=>show("score");
+addEventListener("hashchange",()=>{const v=location.hash.slice(1),ss=document.body.classList.contains("ss");if(v==="short"){if(!ss)ssNext()}else if(["train","hands","score","study"].includes(v)&&($("#v-"+v).hidden||ss||document.body.classList.contains("sq"))){show(v);if(v==="train"&&(!cur||cur.mode==="short"||cur.mode==="study"))next()}});
 for(const f of["srole","sstack","smodel"])$("#"+f).onchange=()=>ssNext();
 for(const f of["drill","street","game","opp"])$("#"+f).onchange=()=>{store.set("trainer-filters",{drill:$("#drill").value});seen=[];next()};
-$("#unit").onchange=()=>{unit=$("#unit").value;store.set("trainer-unit",unit);if(!cur?.H)return;draw();if(cur.mode==="replay")rp();else if(cur.mode==="short"){if(cur.asking)ssAsk()}else if(cur.asking)ask()};
+$("#unit").onchange=()=>{unit=$("#unit").value;store.set("trainer-unit",unit);if(!cur?.H)return;draw();if(cur.mode==="replay")rp();else if(cur.mode==="short"){if(cur.asking)ssAsk()}else if(cur.mode==="study"){if(cur.asking)stAsk()}else if(cur.asking)ask()};
 $("#felt").onclick=()=>{if(cur?.mode==="replay")move(1);else if(cur?.peek!=null)peek(null);else cur?.skip?.()};
 $("#fbtn").onclick=()=>{const o=$("#filters").classList.toggle("open");$("#fbtn").setAttribute("aria-expanded",o)};
 addEventListener("keydown",e=>{if(e.target.matches("select,input")||e.ctrlKey||e.metaKey||e.altKey)return;const m={f:"#a0",c:"#a1",r:"#a2",n:"#nx"}[e.key.toLowerCase()];if(m&&$(m)){e.preventDefault();$(m).click()}});
@@ -408,7 +455,7 @@ addEventListener("keydown",e=>{if(e.target.matches("select,input")||e.ctrlKey||e
   const cnt={};for(const d of DEC){for(const o of d.o)if(PL[o]?.m)cnt[o]=(cnt[o]||0)+1}
   $("#opp").innerHTML+=Object.keys(cnt).filter(k=>cnt[k]>2).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(k=>`<option value="${esc(k)}">${esc(nameOf(k))} (${cnt[k]})</option>`).join("");
   const go=GAMES.map((g,i)=>[g,i,DEC.filter(d=>d.g===i).length]);$("#game").innerHTML+=go.filter(x=>x[2]).map(x=>`<option value="${x[1]}">${esc(x[0])} (${x[2]})</option>`).join("");$("#hgame").innerHTML+=go.map(x=>`<option value="${x[1]}">${esc(x[0])}</option>`).join("");
-  const v=location.hash.slice(1);if(v==="short")ssNext();else{next();if(["hands","score"].includes(v))show(v);else show("train")}
+  const v=location.hash.slice(1);if(v==="short")ssNext();else{next();if(["hands","score","study"].includes(v))show(v);else show("train")}
  }catch(e){$("#panel").innerHTML="<h2>The hands didn't load</h2><p>Reload the page to try again.</p>";console.error(e)}
  sync().catch(()=>{})})();
 }
