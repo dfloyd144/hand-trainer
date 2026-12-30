@@ -16,7 +16,14 @@ const load=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
 async function raw(pass){const base=await crypto.subtle.importKey("raw",enc.encode(pass.toLowerCase().replace(/[^a-z0-9]/g,"")),"PBKDF2",false,["deriveBits"]);return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:un64(SALT),iterations:ITER},base,256)}
 /* true if this key opens the data, false if not; throws if the site could not be reached */
 async function opens(k){const b=await bytes("check.json");try{await plain(k,"check.json",b);return true}catch{return false}}
-function unlock(k){key=k;root.classList.remove("locked");document.getElementById("lock")?.remove();open()}
+/* "Add as app": the browser's own install prompt where there is one, otherwise the steps for this device */
+let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});addEventListener("appinstalled",()=>document.getElementById("inst")?.remove());
+function inst(){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone||document.getElementById("inst"))return;
+ const d=document.createElement("div");d.id="inst";d.innerHTML='<button type="button">Add as app</button><p role="status" hidden></p>';document.body.append(d);
+ const b=d.firstChild,m=d.lastChild;b.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  m.hidden=false;m.textContent=ios?"In Safari, tap the Share button, then Add to Home Screen.":/Android/.test(ua)?"Open the browser menu, then tap Add to Home screen or Install app.":"In Chrome or Edge, open the browser menu, then Cast, save and share, then Install page as app."}}
+function unlock(k){key=k;root.classList.remove("locked");document.getElementById("lock")?.remove();open();inst()}
 function ask(){const f=document.createElement("form");f.id="lock";f.innerHTML='<h1>Hand trainer</h1><label for="pass">Passcode</label><input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="submit">Unlock</button><p id="lockmsg" role="status">You only need to do this once on each device.</p>';
  document.body.prepend(f);const p=f.querySelector("input"),b=f.querySelector("button"),m=f.querySelector("#lockmsg"),note=m.textContent;
  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;b.textContent="Unlocking";m.className="";m.textContent=note;
